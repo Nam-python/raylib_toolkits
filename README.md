@@ -7,7 +7,7 @@
 - C stardard: C99+.
 - raylib projects: 5.5+.
 
-# Installation
+## Installation
 - Put raylib_toolkits.h into your projects and include like this:
 ```c
 #define RAYLIB_TOOLKITS_IMPLEMENTATION
@@ -16,7 +16,7 @@
 // Your code...
 ```
 
-# Example of a rotation cube
+## Example of a rotation cube
 ```c
 #define RAYLIB_TOOLKITS_IMPLEMENTATION
 #include "raylib_toolkits.h"
