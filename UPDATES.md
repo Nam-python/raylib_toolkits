@@ -1,6 +1,11 @@
 # All updates of raylib_toolkits.h
 
+## 0.2.0 - November 28th, 2026:
+- Added basic plane drawing functions (including texture drawing functions).
+- rlgl pseudo-OpenGL wrapper functions are inlined.
+- Fixed errors in texture cube drawing functions.
+- Changed the structures code in raylib_toolkits.h.
+
 ## 0.1.0 - November 27th, 2026:
-- Added basic cube drawing functions.
-- Added basic texture cube drawing functions.
-- Added rlgl pesudo-OpenGL 1.1 wrapper functions.
+- Added basic cube drawing functions (including texture drawing functions).
+- Added rlgl pseudo-OpenGL wrapper functions.
