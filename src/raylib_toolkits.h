@@ -29,6 +29,10 @@ void rk_DrawPlaneTexture(Vector3 position, Vector2 size, Texture2D texture, Colo
 void rk_DrawPlaneTextureRec(Vector3 position, Vector2 size, Texture2D texture, Rectangle src, Color tint);              // Draw plane with texture and can set the src
 void rk_DrawPlaneTexturePro(Vector3 position, Vector2 size, Vector3 rotationAxis, float rotationAngle, Texture2D texture, Rectangle src, Color tint); // Draw rotation plane with texture and can set the src
 
+// Basic line drawing functions
+void rk_DrawGridPro(Vector3 position, int slices, float spacing, Vector3 rotationAxis, float rotationAngle, Vector3 scaling, Color color); // Draw grid pro
+void rk_DrawRayWithLength(Ray ray, float length, Color color);           // Draw ray with length
+
 // rlgl pseudo-OpenGL wrapper functions (static inline)
 
 static inline void rk_Begin(int mode) // Begin drawing primitives (this function is just rlBegin)
@@ -96,9 +100,9 @@ static inline void rk_Translate(Vector3 translation) // Translate matrix and mul
     rlTranslatef(translation.x, translation.y, translation.z);
 }
 
-static inline void rk_Rotate(Vector3 rotation, float angle) // Rotate matrix and multiply it with the current matrix
+static inline void rk_Rotate(Vector3 axis, float angle) // Rotate matrix and multiply it with the current matrix
 {
-    rlRotatef(angle, rotation.x, rotation.y, rotation.z);
+    rlRotatef(angle, axis.x, axis.y, axis.z);
 }
 
 static inline void rk_Scale(Vector3 scaling) // Scale matrix and multiply it with the current matrix
@@ -276,14 +280,14 @@ void rk_DrawPlaneTexturePro(Vector3 position, Vector2 size, Vector3 rotationAxis
             rk_TexCoord(CLITERAL(Vector2){ u0, v0 });
             rk_Vertex3D(CLITERAL(Vector3){ -x, 0.0f, -z });
 
-            rk_TexCoord(CLITERAL(Vector2){ u1, v0 });
-            rk_Vertex3D(CLITERAL(Vector3){ x, 0.0f, -z });
+            rk_TexCoord(CLITERAL(Vector2){ u0, v1 });
+            rk_Vertex3D(CLITERAL(Vector3){ -x, 0.0f, z });
 
             rk_TexCoord(CLITERAL(Vector2){ u1, v1 });
             rk_Vertex3D(CLITERAL(Vector3){ x, 0.0f, z });
 
-            rk_TexCoord(CLITERAL(Vector2){ u0, v1 });
-            rk_Vertex3D(CLITERAL(Vector3){ -x, 0.0f, z });
+            rk_TexCoord(CLITERAL(Vector2){ u1, v0 });
+            rk_Vertex3D(CLITERAL(Vector3){ x, 0.0f, -z });
 
         rk_End();
         rlSetTexture(0);
@@ -291,6 +295,44 @@ void rk_DrawPlaneTexturePro(Vector3 position, Vector2 size, Vector3 rotationAxis
     rk_PopMatrix();
 }
 
+void rk_DrawGridPro(Vector3 position, int slices, float spacing, Vector3 rotationAxis, float rotationAngle, Vector3 scaling, Color color)
+{
+    int halfSlices = slices*0.5f;
+
+    rk_PushMatrix();
+
+        rk_Translate(position);
+        rk_Rotate(rotationAxis, rotationAngle);
+        rk_Scale(scaling);
+
+        rk_Begin(RL_LINES);
+
+            rk_Color(color);
+
+            for (int i = -halfSlices; i <= halfSlices; i++)
+            {
+                rlVertex3f((float)i*spacing, 0.0f, (float)-halfSlices*spacing);
+                rlVertex3f((float)i*spacing, 0.0f, (float)halfSlices*spacing);
+
+                rlVertex3f((float)-halfSlices*spacing, 0.0f, (float)i*spacing);
+                rlVertex3f((float)halfSlices*spacing, 0.0f, (float)i*spacing);
+            }
+
+        rlEnd();
+
+    rk_PopMatrix();
+}
+void rk_DrawRayWithLength(Ray ray, float length, Color color)
+{
+    rk_Begin(RL_LINES);
+
+        rk_Color(color);
+
+        rk_Vertex3D(ray.position);
+        rk_Vertex3D(Vector3Add(ray.position, Vector3Scale(ray.direction, length)));
+    
+    rlEnd();
+}
 
 #endif // RAYLIB_TOOLKITS_IMPLEMENTATION
 
