@@ -1,5 +1,9 @@
 # All updates of raylib_toolkits.h
 
+## 0.2.1 - November 28th, 2026:
+- Fixed include paths.
+- Changed in README.md.
+
 ## 0.2.0 - November 28th, 2026:
 - Added basic plane drawing functions (including texture drawing functions).
 - rlgl pseudo-OpenGL wrapper functions are inlined.

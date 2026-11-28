@@ -1,10 +1,10 @@
 #ifndef RAYLIB_TOOLKITS_H
 #define RAYLIB_TOOLKITS_H
 
-#include "external/raylib.h"
-#include "external/raymath.h"
-#include "external/rlgl.h"
-// #include "external/rcamera.h
+#include "raylib.h"
+#include "raymath.h"
+#include "rlgl.h"
+// #include "rcamera.h
 
 #if defined(__cplusplus)
 extern "C"

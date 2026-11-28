@@ -15,6 +15,39 @@
 
 // Your code...
 ```
+- Then, compile it with gcc compiler:
+
+Windows:
+```bash
+gcc your_project_file.c -o your_project_executable_file.exe -I/path/to/raylib/include -L/path/to/raylib/lib \
+-lraylib \
+-lopengl32 \
+-lwinmm \
+-lgdi32
+```
+
+Linux:
+```bash
+gcc your_project_file.c -o your_project_executable_file.exe -I/path/to/raylib/include -L/path/to/raylib/lib \
+-lraylib \
+-lGL \
+-lm \
+-lpthread \
+-ldl \
+-lrt \
+-lX11
+```
+
+macOS:
+```bash
+gcc your_project_file.c -o your_project_executable_file.exe -I/path/to/raylib/include -L/path/to/raylib/lib \
+-lraylib \
+-framework CoreVideo \
+-framework IOKit \
+-framework Cocoa \
+-framework GLUT \
+-framework OpenGL
+```
 
 ## Example of a rotation cube
 ```c
