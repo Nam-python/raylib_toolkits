@@ -57,20 +57,20 @@ void rk_UpdateCameraWithInput(Camera* camera, float distance, float dt, int mode
 void rk_UpdateCameraPro(Camera* camera, CameraSpeedSettings speedSettings, float mouseSensitivity, float dt, int mode, CameraMovementInput input); // Update camera pro
 
 // rlgl pseudo-OpenGL wrapper functions (static inline) for convenience
-static inline void rk_Begin(int mode) // Begin drawing primitives (this function is just rlBegin)
-static inline void rk_End(void) // End drawing primitives (this function is just rlEnd)
-static inline void rk_Vertex3D(Vector3 vertex) // Put a 3d vertex
-static inline void rk_Vertex2DI(int x, int y) // Put a 2d integer typed vertex
-static inline void rk_Vertex2DF(Vector2 vertex) // Put a 2d float typed (Vector2) vertex
-static inline void rk_Color(Color color) // Set color
-static inline void rk_NormalizedColor(Vector4 color) // Set normalized color
-static inline void rk_NormalizedVector3Color(Vector3 color) // Set normalized Vector3 typed color
-static inline void rk_Normal(Vector3 normal) // Set normal
-static inline void rk_TexCoord(Vector2 texCoord) // Set texture coordinate
-static inline void rk_PushMatrix(void) // Push matrix (this function is just rlPushMatrix)
-static inline void rk_PopMatrix(void) // Pop matrix (this function is just rlPopMatrix)
-static inline void rk_Translate(Vector3 translation) // Translate matrix and multiply it with the current matrix
-static inline void rk_Rotate(Vector3 axis, float angle) // Rotate matrix and multiply it with the current matrix
-static inline void rk_Scale(Vector3 scaling) // Scale matrix and multiply it with the current matrix
-static inline void rk_MultMatrix(Matrix matrix) // Multiply the another matrix with the current matrix
-static inline void rk_Viewport(Rectangle viewport) // Set the viewport area
+static inline void rk_Begin(int mode); // Begin drawing primitives (this function is just rlBegin)
+static inline void rk_End(void); // End drawing primitives (this function is just rlEnd)
+static inline void rk_Vertex3D(Vector3 vertex); // Put a 3d vertex
+static inline void rk_Vertex2DI(int x, int y); // Put a 2d integer typed vertex
+static inline void rk_Vertex2DF(Vector2 vertex); // Put a 2d float typed (Vector2) vertex
+static inline void rk_Color(Color color); // Set color
+static inline void rk_NormalizedColor(Vector4 color); // Set normalized color
+static inline void rk_NormalizedVector3Color(Vector3 color); // Set normalized Vector3 typed color
+static inline void rk_Normal(Vector3 normal); // Set normal
+static inline void rk_TexCoord(Vector2 texCoord); // Set texture coordinate
+static inline void rk_PushMatrix(void); // Push matrix (this function is just rlPushMatrix)
+static inline void rk_PopMatrix(void); // Pop matrix (this function is just rlPopMatrix)
+static inline void rk_Translate(Vector3 translation); // Translate matrix and multiply it with the current matrix
+static inline void rk_Rotate(Vector3 axis, float angle); // Rotate matrix and multiply it with the current matrix
+static inline void rk_Scale(Vector3 scaling); // Scale matrix and multiply it with the current matrix
+static inline void rk_MultMatrix(Matrix matrix); // Multiply the another matrix with the current matrix
+static inline void rk_Viewport(Rectangle viewport); // Set the viewport area
