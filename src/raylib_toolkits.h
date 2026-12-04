@@ -10,7 +10,6 @@ extern "C"
 {
 #endif
 
-
 typedef struct CameraMovementInput
 {
     int forwardKey;
@@ -67,7 +66,7 @@ void rk_UpdateCamera(Camera* camera, float distance, float dt, int mode); // Upd
 void rk_UpdateCameraWithInput(Camera* camera, float distance, float dt, int mode, CameraMovementInput input); // Update camera with custom input
 void rk_UpdateCameraPro(Camera* camera, CameraSpeedSettings speedSettings, float mouseSensitivity, float dt, int mode, CameraMovementInput input); // Update camera pro
 
-// rlgl pseudo-OpenGL wrapper functions (static inline)
+// rlgl pseudo-OpenGL wrapper functions (static inline) for convenience
 
 static inline void rk_Begin(int mode) // Begin drawing primitives (this function is just rlBegin)
 {
