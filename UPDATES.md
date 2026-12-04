@@ -1,5 +1,9 @@
 # All updates of raylib_toolkits.h
 
+## 0.3.0 - December 4th, 2026:
+- Added camera functions.
+- Added validation to some functions.
+
 ## 0.2.1 - November 28th, 2026:
 - Fixed include paths.
 - Fixed wrong drawing order in function `rk_DrawPlaneTexturePro`.

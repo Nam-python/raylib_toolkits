@@ -4,12 +4,31 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "rlgl.h"
-// #include "rcamera.h
 
 #if defined(__cplusplus)
 extern "C"
 {
 #endif
+
+
+typedef struct CameraMovementInput
+{
+    int forwardKey;
+    int backwardKey;
+    int rightKey;
+    int leftKey;
+    int jumpKey;
+
+} CameraMovementInput; // Structure to hold camera movement input keys customization
+
+typedef struct CameraSpeedSettings
+{
+    float forwardSpeed;
+    float backwardSpeed;
+    float rightSpeed;
+    float leftSpeed;
+
+} CameraSpeedSettings; // Structure to hold camera speed settings
 
 // Basic cube drawing functions
 void rk_DrawCubePro(Vector3 position, float width, float height, float length, Vector3 rotationAxis, float rotationAngle, Color color);         // Draw cube with rotation
@@ -32,6 +51,21 @@ void rk_DrawPlaneTexturePro(Vector3 position, Vector2 size, Vector3 rotationAxis
 // Basic line drawing functions
 void rk_DrawGridPro(Vector3 position, int slices, float spacing, Vector3 rotationAxis, float rotationAngle, Vector3 scaling, Color color); // Draw grid pro
 void rk_DrawRayWithLength(Ray ray, float length, Color color);           // Draw ray with length
+
+// Basic camera functions. NOTE: if you choose CAMERA_THIRD_PERSON, then the camera's target will be camera's position and camera's position will become the view of position.  
+Camera rk_CreateCamera(Vector3 position, Vector3 target, float fovy); // Create a camera with position, target and fovy
+Vector3 rk_GetCameraForward(Camera camera); // Get the forward vector of the camera
+Vector3 rk_GetCameraUp(Camera camera); // Get the up vector of the camera
+Vector3 rk_GetCameraRight(Camera camera); // Get the right vector of the camera
+void rk_CameraMoveForward(Camera *camera, float distance, bool moveInWorldPlane); // Move the camera forward
+void rk_CameraMoveUp(Camera *camera, float distance); // Move the camera up
+void rk_CameraMoveRight(Camera *camera, float distance, bool moveInWorldPlane); // Move the camera right
+void rk_CameraYaw(Camera *camera, float angle, bool rotateAroundTarget); // Rotate the camera around the up vector
+void rk_CameraPitch(Camera *camera, float angle, bool lockView, bool rotateAroundTarget, bool rotateUp); // Rotate the camera around the right vector
+void rk_CameraRoll(Camera *camera, float angle); // Rotate the camera around the forward vector
+void rk_UpdateCamera(Camera* camera, float distance, float dt, int mode); // Update camera basic
+void rk_UpdateCameraWithInput(Camera* camera, float distance, float dt, int mode, CameraMovementInput input); // Update camera with custom input
+void rk_UpdateCameraPro(Camera* camera, CameraSpeedSettings speedSettings, float mouseSensitivity, float dt, int mode, CameraMovementInput input); // Update camera pro
 
 // rlgl pseudo-OpenGL wrapper functions (static inline)
 
@@ -176,6 +210,7 @@ void rk_DrawCubeTexturePro(Vector3 position, float width, float height, float le
 }
 void rk_DrawCubeTextureProV(Vector3 position, Vector3 size, Vector3 rotationAxis, float rotationAngle, Texture2D texture, Rectangle src, Color tint)
 {
+    if (texture.id == 0) return; // Avoid drawing if texture is not loaded
     float x = size.x * 0.5f;
     float y = size.y * 0.5f;
     float z = size.z * 0.5f;
@@ -258,6 +293,7 @@ void rk_DrawPlaneTextureRec(Vector3 position, Vector2 size, Texture2D texture, R
 }
 void rk_DrawPlaneTexturePro(Vector3 position, Vector2 size, Vector3 rotationAxis, float rotationAngle, Texture2D texture, Rectangle src, Color tint)
 {
+    if (texture.id == 0) return; // Avoid drawing if texture is not loaded
     float x = size.x * 0.5f;
     float z = size.y * 0.5f;
 
@@ -269,7 +305,7 @@ void rk_DrawPlaneTexturePro(Vector3 position, Vector2 size, Vector3 rotationAxis
     rk_PushMatrix();
 
         rk_Translate(position);
-        rk_Rotate(rotationAxis, rotationAngle);
+        if (rotationAngle != 0.0f) rk_Rotate(rotationAxis, rotationAngle);
 
         rlSetTexture(texture.id);
         rk_Begin(RL_QUADS);
@@ -302,7 +338,7 @@ void rk_DrawGridPro(Vector3 position, int slices, float spacing, Vector3 rotatio
     rk_PushMatrix();
 
         rk_Translate(position);
-        rk_Rotate(rotationAxis, rotationAngle);
+        if (rotationAngle != 0.0f) rk_Rotate(rotationAxis, rotationAngle);
         rk_Scale(scaling);
 
         rk_Begin(RL_LINES);
@@ -333,6 +369,224 @@ void rk_DrawRayWithLength(Ray ray, float length, Color color)
     
     rlEnd();
 }
+
+Camera rk_CreateCamera(Vector3 position, Vector3 target, float fovy)
+{
+    Camera camera = { 0 };
+    camera.position = position;
+    camera.target = target;
+    camera.up = (Vector3){ 0.0f, 1.0f, 0.0f };
+    camera.fovy = fovy;
+    camera.projection = CAMERA_PERSPECTIVE;
+
+    return camera;
+}
+
+Vector3 rk_GetCameraForward(Camera camera)
+{
+    return Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+}
+Vector3 rk_GetCameraUp(Camera camera)
+{
+    return Vector3Normalize(camera.up);
+}
+Vector3 rk_GetCameraRight(Camera camera)
+{
+    return Vector3Normalize(Vector3CrossProduct(rk_GetCameraForward(camera), rk_GetCameraUp(camera)));
+}
+
+void rk_CameraMoveForward(Camera *camera, float distance, bool moveInWorldPlane)
+{
+    Vector3 forward = rk_GetCameraForward(*camera);
+
+    if (moveInWorldPlane)
+    {
+        // Project vector onto world plane (the plane defined by the up vector)
+        if (fabsf(camera->up.z) > 0.7071f) forward.z = 0;
+        else if (fabsf(camera->up.x) > 0.7071f) forward.x = 0;
+        else forward.y = 0;
+
+        forward = Vector3Normalize(forward);
+    }
+
+    // Scale by distance
+    forward = Vector3Scale(forward, distance);
+
+    // Move position and target
+    camera->position = Vector3Add(camera->position, forward);
+    camera->target = Vector3Add(camera->target, forward);
+}
+
+void rk_CameraMoveUp(Camera *camera, float distance)
+{
+    Vector3 up = rk_GetCameraUp(*camera);
+
+    // Scale by distance
+    up = Vector3Scale(up, distance);
+
+    // Move position and target
+    camera->position = Vector3Add(camera->position, up);
+    camera->target = Vector3Add(camera->target, up);
+}
+
+void rk_CameraMoveRight(Camera *camera, float distance, bool moveInWorldPlane)
+{
+    Vector3 right = rk_GetCameraRight(*camera);
+
+    if (moveInWorldPlane)
+    {
+        // Project vector onto world plane (the plane defined by the up vector)
+        if (fabsf(camera->up.z) > 0.7071f) right.z = 0;
+        else if (fabsf(camera->up.x) > 0.7071f) right.x = 0;
+        else right.y = 0;
+
+        right = Vector3Normalize(right);
+    }
+
+    // Scale by distance
+    right = Vector3Scale(right, distance);
+
+    // Move position and target
+    camera->position = Vector3Add(camera->position, right);
+    camera->target = Vector3Add(camera->target, right);
+}
+void rk_CameraYaw(Camera *camera, float angle, bool rotateAroundTarget)
+{
+    // Up direction
+    Vector3 up = rk_GetCameraUp(*camera);
+
+    // View vector
+    Vector3 targetPosition = Vector3Subtract(camera->target, camera->position);
+
+    // Rotation axis
+    Vector3 rotationAxis = up;
+
+    // Rotate view vector around up axis
+    targetPosition = Vector3RotateByAxisAngle(targetPosition, rotationAxis, angle);
+
+    if (rotateAroundTarget)
+    {
+        // Move position relative to target
+        camera->position = Vector3Subtract(camera->target, targetPosition);
+    }
+    else // Rotate around camera.position
+    {
+        // Move target relative to position
+        camera->target = Vector3Add(camera->position, targetPosition);
+    }
+}
+
+void rk_CameraPitch(Camera *camera, float angle, bool lockView, bool rotateAroundTarget, bool rotateUp)
+{
+    // Right direction
+    Vector3 right = rk_GetCameraRight(*camera);
+
+    // View vector
+    Vector3 targetPosition = Vector3Subtract(camera->target, camera->position);
+
+    // Rotation axis
+    Vector3 rotationAxis = right;
+
+    // Rotate view vector around right axis
+    targetPosition = Vector3RotateByAxisAngle(targetPosition, rotationAxis, angle);
+
+    if (lockView)
+    {
+        // Limit pitch to avoid flipping
+        float dot = Vector3DotProduct(Vector3Normalize(targetPosition), rk_GetCameraUp(*camera));
+        if (dot > 0.99f) targetPosition = Vector3Scale(rk_GetCameraUp(*camera), Vector3Length(targetPosition));
+        else if (dot < -0.99f) targetPosition = Vector3Scale(rk_GetCameraUp(*camera), -Vector3Length(targetPosition));
+    }
+
+    if (rotateAroundTarget)
+    {
+        // Move position relative to target
+        camera->position = Vector3Subtract(camera->target, targetPosition);
+    }
+    else // Rotate around camera.position
+    {
+        // Move target relative to position
+        camera->target = Vector3Add(camera->position, targetPosition);
+    }
+
+    if (rotateUp)
+    {
+        // Rotate up vector around right axis
+        camera->up = Vector3RotateByAxisAngle(camera->up, rotationAxis, angle);
+        camera->up = Vector3Normalize(camera->up);
+    }
+}
+void rk_CameraRoll(Camera *camera, float angle)
+{
+    // Forward direction
+    Vector3 forward = rk_GetCameraForward(*camera);
+
+    // Rotate up vector around forward axis
+    camera->up = Vector3RotateByAxisAngle(camera->up, forward, angle);
+    camera->up = Vector3Normalize(camera->up);
+}
+
+void rk_UpdateCamera(Camera* camera, float distance, float dt, int mode)
+{
+    CameraMovementInput input = { KEY_W, KEY_S, KEY_D, KEY_A, KEY_SPACE }; // Default input keys (WASD + Space for jump)
+    CameraSpeedSettings speedSettings = {distance, distance, distance, distance};
+    rk_UpdateCameraPro(camera, speedSettings, 0.003f, dt, mode, input); // Update camera with default settings
+}
+
+void rk_UpdateCameraWithInput(Camera* camera, float distance, float dt, int mode, CameraMovementInput input)
+{
+    CameraSpeedSettings speedSettings = {distance, distance, distance, distance};
+    rk_UpdateCameraPro(camera, speedSettings, 0.003f, dt, mode, input); // Update camera with custom input
+}
+
+void rk_UpdateCameraPro(Camera* camera, CameraSpeedSettings speedSettings, float dt, float mouseSensitivity, int mode, CameraMovementInput input)
+{
+    if (camera == NULL) return; // Check for null camera pointer
+    else
+    {
+        if (mode == CAMERA_FREE)
+        {
+            // Handle camera movement based on input keys
+            if (IsKeyDown(input.forwardKey)) rk_CameraMoveForward(camera, speedSettings.forwardSpeed * dt, false);
+            if (IsKeyDown(input.backwardKey)) rk_CameraMoveForward(camera, -speedSettings.backwardSpeed * dt, false);
+            if (IsKeyDown(input.rightKey)) rk_CameraMoveRight(camera, speedSettings.rightSpeed * dt, false);
+            if (IsKeyDown(input.leftKey)) rk_CameraMoveRight(camera, -speedSettings.leftSpeed * dt, false);
+
+            // Handle camera rotation based on mouse movement
+            Vector2 mouseDelta = GetMouseDelta();
+            rk_CameraYaw(camera, -mouseDelta.x * mouseSensitivity, false);
+            rk_CameraPitch(camera, -mouseDelta.y * mouseSensitivity, false, false, false);
+        }
+        
+        else if (mode == CAMERA_THIRD_PERSON)
+        {
+            if (IsKeyDown(input.forwardKey)) rk_CameraMoveForward(camera, speedSettings.forwardSpeed * dt, true);
+            if (IsKeyDown(input.backwardKey)) rk_CameraMoveForward(camera, -speedSettings.backwardSpeed * dt, true);
+            if (IsKeyDown(input.rightKey)) rk_CameraMoveRight(camera, speedSettings.rightSpeed * dt, true);
+            if (IsKeyDown(input.leftKey)) rk_CameraMoveRight(camera, -speedSettings.leftSpeed * dt, true);
+
+            Vector2 mouseDelta = GetMouseDelta();
+
+            rk_CameraYaw(camera, -mouseDelta.x * mouseSensitivity, true);
+            rk_CameraPitch(camera, -mouseDelta.y * mouseSensitivity, false, true, false);
+        }
+
+        else if (mode == CAMERA_FIRST_PERSON)
+        {
+            // Handle camera movement based on input keys
+            if (IsKeyDown(input.forwardKey)) rk_CameraMoveForward(camera, speedSettings.forwardSpeed * dt, true);
+            if (IsKeyDown(input.backwardKey)) rk_CameraMoveForward(camera, -speedSettings.backwardSpeed * dt, true);
+            if (IsKeyDown(input.rightKey)) rk_CameraMoveRight(camera, speedSettings.rightSpeed * dt, true);
+            if (IsKeyDown(input.leftKey)) rk_CameraMoveRight(camera, -speedSettings.leftSpeed * dt, true);
+
+            // Handle camera rotation based on mouse movement
+            Vector2 mouseDelta = GetMouseDelta();
+            rk_CameraYaw(camera, -mouseDelta.x * mouseSensitivity, false);
+            rk_CameraPitch(camera, -mouseDelta.y * mouseSensitivity, false, false, false);
+        }
+    }
+}
+
 
 #endif // RAYLIB_TOOLKITS_IMPLEMENTATION
 

@@ -15,6 +15,7 @@
 
 // Your code...
 ```
+- In your include folder, it must have 3 raylib libraries: raylib.h, rlgl.h and raymath.h.
 - Then, compile it with gcc compiler:
 
 Windows:
