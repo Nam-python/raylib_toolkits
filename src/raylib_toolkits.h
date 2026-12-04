@@ -10,7 +10,7 @@ extern "C"
 {
 #endif
 
-typedef struct CameraMovementInput
+typedef struct rk_CameraMovementInput
 {
     int forwardKey;
     int backwardKey;
@@ -18,16 +18,16 @@ typedef struct CameraMovementInput
     int leftKey;
     int jumpKey;
 
-} CameraMovementInput; // Structure to hold camera movement input keys customization
+} rk_CameraMovementInput; // Structure to hold camera movement input keys customization
 
-typedef struct CameraSpeedSettings
+typedef struct rk_CameraSpeedSettings
 {
     float forwardSpeed;
     float backwardSpeed;
     float rightSpeed;
     float leftSpeed;
 
-} CameraSpeedSettings; // Structure to hold camera speed settings
+} rk_CameraSpeedSettings; // Structure to hold camera speed settings
 
 // Basic cube drawing functions
 void rk_DrawCubePro(Vector3 position, float width, float height, float length, Vector3 rotationAxis, float rotationAngle, Color color);         // Draw cube with rotation
@@ -63,8 +63,8 @@ void rk_CameraYaw(Camera *camera, float angle, bool rotateAroundTarget); // Rota
 void rk_CameraPitch(Camera *camera, float angle, bool lockView, bool rotateAroundTarget, bool rotateUp); // Rotate the camera around the right vector
 void rk_CameraRoll(Camera *camera, float angle); // Rotate the camera around the forward vector
 void rk_UpdateCamera(Camera* camera, float distance, float dt, int mode); // Update camera basic
-void rk_UpdateCameraWithInput(Camera* camera, float distance, float dt, int mode, CameraMovementInput input); // Update camera with custom input
-void rk_UpdateCameraPro(Camera* camera, CameraSpeedSettings speedSettings, float mouseSensitivity, float dt, int mode, CameraMovementInput input); // Update camera pro
+void rk_UpdateCameraWithInput(Camera* camera, float distance, float dt, int mode, rk_CameraMovementInput input); // Update camera with custom input
+void rk_UpdateCameraPro(Camera* camera, rk_CameraSpeedSettings speedSettings, float mouseSensitivity, float dt, int mode, rk_CameraMovementInput input); // Update camera pro
 
 // rlgl pseudo-OpenGL wrapper functions (static inline) for convenience
 
@@ -527,18 +527,18 @@ void rk_CameraRoll(Camera *camera, float angle)
 
 void rk_UpdateCamera(Camera* camera, float distance, float dt, int mode)
 {
-    CameraMovementInput input = { KEY_W, KEY_S, KEY_D, KEY_A, KEY_SPACE }; // Default input keys (WASD + Space for jump)
-    CameraSpeedSettings speedSettings = {distance, distance, distance, distance};
+    rk_CameraMovementInput input = { KEY_W, KEY_S, KEY_D, KEY_A, KEY_SPACE }; // Default input keys (WASD + Space for jump)
+    rk_CameraSpeedSettings speedSettings = {distance, distance, distance, distance};
     rk_UpdateCameraPro(camera, speedSettings, 0.003f, dt, mode, input); // Update camera with default settings
 }
 
-void rk_UpdateCameraWithInput(Camera* camera, float distance, float dt, int mode, CameraMovementInput input)
+void rk_UpdateCameraWithInput(Camera* camera, float distance, float dt, int mode, rk_CameraMovementInput input)
 {
-    CameraSpeedSettings speedSettings = {distance, distance, distance, distance};
+    rk_CameraSpeedSettings speedSettings = {distance, distance, distance, distance};
     rk_UpdateCameraPro(camera, speedSettings, 0.003f, dt, mode, input); // Update camera with custom input
 }
 
-void rk_UpdateCameraPro(Camera* camera, CameraSpeedSettings speedSettings, float dt, float mouseSensitivity, int mode, CameraMovementInput input)
+void rk_UpdateCameraPro(Camera* camera, rk_CameraSpeedSettings speedSettings, float dt, float mouseSensitivity, int mode, rk_CameraMovementInput input)
 {
     if (camera == NULL) return; // Check for null camera pointer
     else

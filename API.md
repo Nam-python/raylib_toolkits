@@ -1,6 +1,6 @@
 # raylib_toolkits 0.3.0 APIs:
 ```c
-typedef struct CameraMovementInput
+typedef struct rk_CameraMovementInput
 {
     int forwardKey;
     int backwardKey;
@@ -8,16 +8,16 @@ typedef struct CameraMovementInput
     int leftKey;
     int jumpKey;
 
-} CameraMovementInput; // Structure to hold camera movement input keys customization
+} rk_CameraMovementInput; // Structure to hold camera movement input keys customization
 
-typedef struct CameraSpeedSettings
+typedef struct rk_CameraSpeedSettings
 {
     float forwardSpeed;
     float backwardSpeed;
     float rightSpeed;
     float leftSpeed;
 
-} CameraSpeedSettings; // Structure to hold camera speed settings
+} rk_CameraSpeedSettings; // Structure to hold camera speed settings
 
 // Basic cube drawing functions
 void rk_DrawCubePro(Vector3 position, float width, float height, float length, Vector3 rotationAxis, float rotationAngle, Color color);         // Draw cube with rotation
